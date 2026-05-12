@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Recrutement — SODECAL</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--navy:#1B2B4B;--navy-light:#2A3F6B;--green:#2E7D5E;--green-light:#3DA876;--green-pale:#E8F4EF;--gold:#C4933F;--gold-pale:#FBF4E8;--red:#DC2626;--red-pale:#FEF2F2;--cream:#F7F5F0;--border:rgba(27,43,75,0.1);--gray:#6B7280;--gray-light:#E8E9EC;--text:#1A1E2A;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+header{background:var(--navy);height:68px;padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 20px rgba(27,43,75,0.25);}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-mark{width:34px;height:34px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:18px;height:18px;fill:white;}
+.logo-text{font-family:'DM Serif Display',serif;font-size:20px;color:white;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;}
+.badge-admin{background:var(--gold);color:white;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:100px;}
+#screen-login{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:2rem;}
+.login-card{background:white;border-radius:20px;padding:3rem;max-width:400px;width:100%;box-shadow:0 8px 48px rgba(27,43,75,0.12);text-align:center;}
+.login-card h2{font-family:'DM Serif Display',serif;font-size:28px;color:var(--navy);margin-bottom:.5rem;}
+.login-card p{color:var(--gray);font-size:14px;margin-bottom:2rem;line-height:1.6;}
+.login-card input[type=password]{width:100%;height:48px;border:1.5px solid var(--gray-light);border-radius:10px;padding:0 16px;font-family:'DM Sans',sans-serif;font-size:16px;outline:none;margin-bottom:1rem;transition:border-color .2s;text-align:center;letter-spacing:.15em;}
+.login-card input[type=password]:focus{border-color:var(--green);}
+.err{color:var(--red);font-size:13px;margin-bottom:.75rem;min-height:18px;}
+#screen-admin{display:none;padding:2rem 2.5rem;max-width:1100px;margin:0 auto;}
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:2rem;}
+.stat-card{background:white;border-radius:14px;padding:1.25rem 1.5rem;border:1px solid var(--border);}
+.stat-num{font-size:30px;font-weight:600;color:var(--navy);}
+.stat-label{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:.07em;margin-top:3px;}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.search-input{height:40px;border:1.5px solid var(--gray-light);border-radius:10px;padding:0 14px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;min-width:220px;transition:border-color .2s;}
+.search-input:focus{border-color:var(--green);}
+.btn{height:40px;padding:0 18px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:opacity .15s,transform .1s;}
+.btn:active{transform:scale(.97);}
+.btn-navy{background:var(--navy);color:white;}
+.btn-green{background:var(--green);color:white;}
+.btn-ghost{background:white;color:var(--navy);border:1.5px solid var(--border);}
+.btn:hover{opacity:.88;}
+.table-wrap{background:white;border-radius:16px;border:1px solid var(--border);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--navy);}
+thead th{color:white;padding:13px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--cream);}
+tbody td{padding:13px 16px;font-size:14px;vertical-align:middle;}
+.cname{font-weight:600;color:var(--navy);}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;}
+.pill-green{background:var(--green-pale);color:var(--green);}
+.actions{display:flex;gap:8px;justify-content:flex-end;}
+.action-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:background .15s,border-color .15s;}
+.action-btn:hover{background:var(--green-pale);border-color:var(--green);}
+.empty{text-align:center;padding:4rem 2rem;color:var(--gray);}
+.empty .icon{font-size:48px;margin-bottom:1rem;}
+.empty h3{font-size:18px;color:var(--navy);margin-bottom:.5rem;}
+.empty p{font-size:14px;line-height:1.6;}
+.loader-wrap{text-align:center;padding:3rem;color:var(--gray);font-size:14px;}
+.spinner{display:inline-block;width:26px;height:26px;border:3px solid var(--gray-light);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:10px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#modal-detail{display:none;position:fixed;inset:0;z-index:200;background:rgba(10,18,35,.65);backdrop-filter:blur(5px);align-items:flex-start;justify-content:center;padding:2rem;overflow-y:auto;}
+.modal-box{background:white;border-radius:20px;padding:2.5rem;max-width:800px;width:100%;margin:auto;box-shadow:0 24px 80px rgba(10,18,35,.25);animation:slideUp .3s cubic-bezier(.175,.885,.32,1.1);}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;gap:1rem;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:24px;color:var(--navy);}
+.modal-sub{color:var(--gray);font-size:13px;margin-top:4px;}
+.modal-actions{display:flex;gap:8px;flex-shrink:0;}
+.modal-close{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:white;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--red-pale);}
+.dsec{margin-bottom:1.5rem;}
+.dsec-title{font-size:11px;font-weight:700;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);}
+.drow{display:flex;gap:12px;margin-bottom:7px;font-size:13px;}
+.dlbl{min-width:170px;color:var(--gray);flex-shrink:0;}
+.dval{color:var(--text);font-weight:500;}
+.dblk{background:var(--cream);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text);line-height:1.7;margin-bottom:6px;white-space:pre-wrap;}
+.jmini{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;}
+.jmini th{background:var(--navy);color:white;padding:6px 10px;text-align:left;}
+.jmini td{padding:6px 10px;border:1px solid var(--gray-light);}
+.jmini tr:nth-child(even) td{background:var(--cream);}
+@media(max-width:700px){#screen-admin{padding:1rem;}.stats-bar{grid-template-columns:1fr 1fr;}thead th:nth-child(3),tbody td:nth-child(3){display:none;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M3 3h18v2H3V3zm0 4h12v2H3V7zm0 4h18v2H3v-2zm0 4h12v2H3v-2zm0 4h18v2H3v-2z"/></svg></div>
+    <div><div class="logo-text">sodecal</div><div class="logo-sub">espace recrutement</div></div>
+  </div>
+  <div class="badge-admin">⚙ Administration</div>
+</header>
+
+<div id="screen-login">
+  <div class="login-card">
+    <div style="font-size:44px;margin-bottom:1rem;">🔒</div>
+    <h2>Accès réservé</h2>
+    <p>Saisissez le mot de passe administrateur pour accéder aux résultats des candidats.</p>
+    <div class="err" id="login-err"></div>
+    <input type="password" id="pwd-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkLogin()">
+    <button class="btn btn-navy" style="width:100%;justify-content:center;height:48px;border-radius:10px;font-size:15px;" onclick="checkLogin()">Connexion →</button>
+    <p style="font-size:11px;color:var(--gray);margin-top:1.5rem;line-height:1.7;">Mot de passe modifiable dans le code<br>(variable <code>ADMIN_PASSWORD</code>)</p>
+  </div>
+</div>
+
+<div id="screen-admin">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--navy);">Résultats des tests</h1>
+      <p style="color:var(--gray);font-size:14px;margin-top:3px;">Candidats ayant passé le test en ligne</p>
+    </div>
+    <button class="btn btn-ghost" onclick="loadTests()">↺ Actualiser</button>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="stat-total">—</div><div class="stat-label">Tests reçus</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-today">—</div><div class="stat-label">Aujourd'hui</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-week">—</div><div class="stat-label">Cette semaine</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-last" style="font-size:15px;padding-top:8px;">—</div><div class="stat-label">Dernier candidat</div></div>
+  </div>
+  <div class="toolbar">
+    <input type="text" class="search-input" id="search" placeholder="🔍  Rechercher un candidat…" oninput="renderTable()">
+    <button class="btn btn-green" onclick="exportAllPDFs()">⬇ Exporter tous les PDFs</button>
+  </div>
+  <div class="table-wrap">
+    <div class="loader-wrap" id="loader"><span class="spinner"></span>Chargement des résultats…</div>
+    <table id="results-table" style="display:none;">
+      <thead><tr><th>#</th><th>Candidat</th><th>Date du test</th><th>Statut</th><th style="text-align:right;">Actions</th></tr></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div id="empty-state" class="empty" style="display:none;">
+      <div class="icon">📋</div>
+      <h3>Aucun test reçu</h3>
+      <p>Les résultats apparaîtront ici dès qu'un candidat<br>aura soumis son test.</p>
+    </div>
+  </div>
+</div>
+
+<div id="modal-detail">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div><div class="modal-title" id="modal-name"></div><div class="modal-sub" id="modal-date"></div></div>
+      <div class="modal-actions">
+        <button class="btn btn-green" onclick="downloadCurrentPDF()">⬇ PDF</button>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIGURATION — même URL que dans le test
+// ══════════════════════════════════════════
+const ADMIN_PASSWORD = 'sodecal2024';
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwjGDVSpCCjr0vZq6OB3pTchLHeGf3CFvO7UzMlcz8A7Mmi3WT9D3dTx8ZmzJ9vmetg/exec';
+// ══════════════════════════════════════════
+
+let allTests = [], currentTest = null;
+
+function checkLogin() {
+  if (document.getElementById('pwd-input').value === ADMIN_PASSWORD) {
+    document.getElementById('screen-login').style.display = 'none';
+    document.getElementById('screen-admin').style.display = 'block';
+    loadTests();
+  } else {
+    document.getElementById('login-err').textContent = 'Mot de passe incorrect.';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+  }
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+async function loadTests() {
+  document.getElementById('loader').style.display = 'block';
+  document.getElementById('results-table').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'none';
+
+  if (SHEETS_URL === 'VOTRE_URL_GOOGLE_SCRIPT') {
+    document.getElementById('loader').innerHTML = `<div style="text-align:left;max-width:520px;margin:0 auto;padding:1rem;">
+      <p style="font-weight:600;color:var(--navy);margin-bottom:.75rem;">⚙️ URL Google Script non configurée</p>
+      <p style="font-size:14px;color:var(--gray);line-height:1.7;">Remplacez <code style="background:var(--cream);padding:2px 6px;border-radius:4px;">VOTRE_URL_GOOGLE_SCRIPT</code> dans ce fichier et dans <code>sodecal-test-embauche.html</code>.<br>Consultez le guide <strong>sodecal-guide.html</strong> pour les instructions.</p>
+    </div>`;
+    return;
+  }
+
+  try {
+    const resp = await fetch(SHEETS_URL + '?action=getAll');
+    const json = await resp.json();
+    allTests = (json.data || []).map(row => ({
+      id: row[0], nom: row[1], prenom: row[2], date: row[3], isoDate: row[4],
+      answers: (() => { try { return JSON.parse(row[5]); } catch(e) { return {}; } })()
+    }));
+    updateStats();
+    renderTable();
+  } catch(e) {
+    document.getElementById('loader').innerHTML =
+      `<span style="color:var(--red);">❌ Impossible de charger les données. Vérifiez l'URL Google Script et les permissions.</span>`;
+  }
+}
+
+function updateStats() {
+  const now = new Date(), today = now.toDateString(), weekAgo = new Date(now - 7*24*3600*1000);
+  document.getElementById('stat-total').textContent = allTests.length;
+  document.getElementById('stat-today').textContent = allTests.filter(t => new Date(t.isoDate).toDateString()===today).length;
+  document.getElementById('stat-week').textContent  = allTests.filter(t => new Date(t.isoDate)>=weekAgo).length;
+  document.getElementById('stat-last').textContent  = allTests.length ? `${allTests[0].prenom} ${allTests[0].nom}` : '—';
+}
+
+function renderTable() {
+  const q = (document.getElementById('search').value||'').toLowerCase();
+  const filtered = allTests.filter(t => `${t.prenom} ${t.nom} ${t.date}`.toLowerCase().includes(q));
+  document.getElementById('loader').style.display = 'none';
+  if (!filtered.length) {
+    document.getElementById('results-table').style.display = 'none';
+    document.getElementById('empty-state').style.display = 'block';
+    return;
+  }
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('results-table').style.display = 'table';
+  document.getElementById('table-body').innerHTML = filtered.map((t,i) => `
+    <tr>
+      <td style="color:var(--gray);font-size:12px;">${filtered.length-i}</td>
+      <td><div class="cname">${t.prenom} ${t.nom}</div></td>
+      <td style="color:var(--gray);font-size:13px;">${t.date}</td>
+      <td><span class="pill pill-green">✓ Complété</span></td>
+      <td><div class="actions">
+        <button class="action-btn" title="Voir les réponses" onclick="openDetail('${t.id}')">👁</button>
+        <button class="action-btn" title="Télécharger PDF"   onclick="downloadPDF('${t.id}')">⬇</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function downloadPDF(id) {
+  const t = allTests.find(x => x.id == id);
+  if (!t) return;
+  buildPDF(t.nom, t.prenom, t.date, t.answers).save(`test_sodecal_${t.nom}_${t.prenom}_${(t.isoDate||'').slice(0,10)}.pdf`);
+}
+function downloadCurrentPDF() { if (currentTest) downloadPDF(currentTest.id); }
+function exportAllPDFs() {
+  if (!allTests.length) return alert('Aucun test à exporter.');
+  allTests.forEach((t,i) => setTimeout(() =>
+    buildPDF(t.nom,t.prenom,t.date,t.answers).save(`test_sodecal_${t.nom}_${t.prenom}.pdf`), i*900));
+}
+
+function openDetail(id) {
+  const t = allTests.find(x => x.id == id);
+  if (!t) return;
+  currentTest = t;
+  document.getElementById('modal-name').textContent = `${t.prenom} ${t.nom}`;
+  document.getElementById('modal-date').textContent = `Test passé le ${t.date}`;
+  const a = t.answers || {};
+  const q1L=['Emprunts et dettes assimilés','État TVA déductible','Dot. amortissements','Dot. provisions','Clients avances acomptes','Caisse','Salaires Bruts'];
+  const q2L=['Fuel villa exploitant','Cotisations URSSAF','Acompte IS 15 mars','Agios découvert','Salaire Dupont'];
+  const q16L=['Intérêts d\'emprunt','Taxe véhicules tourisme','Majoration TVA tardive','Amort. véhicule tourisme','Provision congés payés','Rémunération chef entreprise'];
+  const q19L=['Infirmier','Éleveur','Commerçant','Location nue habitation','Boulanger','Bureau de tabac','Coiffeur'];
+  const sec=(title,html)=>`<div class="dsec"><div class="dsec-title">${title}</div>${html}</div>`;
+  const row=(l,v)=>`<div class="drow"><div class="dlbl">${l}</div><div class="dval">${v||'<em style="color:var(--gray)">—</em>'}</div></div>`;
+  const blk=v=>`<div class="dblk">${v||'<em style="color:var(--gray)">Non renseigné</em>'}</div>`;
+  const jr=rows=>{
+    if(!rows||!rows.some(r=>r.libelle||r.debit||r.credit)) return '<em style="color:var(--gray);font-size:13px;">Non renseigné</em>';
+    return `<table class="jmini"><thead><tr><th>Date</th><th>N° Cpte</th><th>Libellé</th><th>Débit</th><th>Crédit</th></tr></thead><tbody>
+      ${rows.filter(r=>r.libelle||r.debit||r.credit).map(r=>`<tr><td>${r.date||''}</td><td>${r.compte||''}</td><td>${r.libelle||''}</td><td>${r.debit||''}</td><td>${r.credit||''}</td></tr>`).join('')}
+    </tbody></table>`;
+  };
+  document.getElementById('modal-body').innerHTML = [
+    sec('1 — Plan comptable',(a.q1||[]).map((r,i)=>row(q1L[i],`Solde : <b>${r.solde||'?'}</b> | N° : ${r.numero||'—'}`)).join('')),
+    sec('2 — Journal de banque',(a.q2||[]).map((r,i)=>row(q2L[i],r.val||'—')).join('')),
+    sec('3 — Achat marchandises Dupont',jr(a.q3)),
+    sec('4 — Achat photocopieur',jr(a.q4)),
+    sec('5 — Vente prestation 2 400 € TTC',jr(a.q5)),
+    sec('6 — Achat voiture 2 places',jr(a.q6)),
+    sec('7 — Paiement assurance',jr(a.q7)),
+    sec('8 — Cotisations TNS',row('URSSAF',a.q8?.urssaf)+row('MSA',a.q8?.msa)),
+    sec('9 — Écriture de paie',jr(a.q9)),
+    sec('10 — Crédit TVA 549 €',blk(a.q10)),
+    sec('11 — Vente véhicule d\'occasion',jr(a.q11)),
+    sec('12 — Acompte 5 000 € en décembre',blk(a.q12)),
+    sec('13 — TVA débits vs encaissements',blk(a.q13)),
+    sec('14 — Seuil investissement en charge',blk(a.q14)),
+    sec('15 — Acomptes IS',blk(a.q15)),
+    sec('16 — Déductibilité charges IR',(a.q16||[]).map((r,i)=>row(q16L[i],`${r.val||'?'}${r.obs?' — '+r.obs:''}`)).join('')),
+    sec('17 — Calcul IS Auto Services',blk(a.q17)),
+    sec('18 — Taux PFU',blk(a.q18)),
+    sec('19 — BIC/BNC/RF/BA',(a.q19||[]).map((r,i)=>row(q19L[i],r.cat||'—')).join('')),
+    sec('20 — Provision dépréciation + reprise',jr(a.q20)),
+    sec('21 — Plus-value cession machine',blk(a.q21)),
+    sec('22 — Calculs lecteur DVD',row('a. Marge',a.q22?.marge)+row('b. Taux de marge',a.q22?.taux)+row('c. PV TTC',a.q22?.pvttc)+row('d. Coeff.',a.q22?.coeff)),
+    sec('23 — Marge brute rayon Surgelés',blk(a.q23)),
+    sec('24 — Réponse courrier fournisseur',blk(a.q24)),
+  ].join('');
+  document.getElementById('modal-detail').style.display = 'flex';
+}
+function closeModal(){ document.getElementById('modal-detail').style.display='none'; currentTest=null; }
+
+function buildPDF(nom,prenom,dateStr,answers){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+  const W=210,M=18;const a=answers||{};let y=0;
+  doc.setFillColor(27,43,75);doc.rect(0,0,W,36,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(255,255,255);
+  doc.text('SODECAL — Test Collaborateur',M,16);
+  doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(180,200,220);
+  doc.text('conseil · expertise comptable · audit',M,24);
+  doc.setTextColor(255,255,255);
+  doc.text(`Candidat : ${prenom} ${nom}`,M,32);
+  doc.text(`Date : ${dateStr}`,W-M,32,{align:'right'});
+  y=46;
+  const chk=(n=10)=>{if(y+n>280){doc.addPage();y=18;}};
+  const sec=(title,color=[46,125,94])=>{chk(14);doc.setFillColor(...color);doc.rect(M,y,W-M*2,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(255,255,255);doc.text(title.toUpperCase(),M+3,y+5);y+=10;};
+  const qt=(n,txt)=>{chk(10);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(27,43,75);const l=doc.splitTextToSize(`Q${n}. ${txt}`,W-M*2);doc.text(l,M,y);y+=l.length*5+2;};
+  const at=(txt)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(40,40,40);const l=doc.splitTextToSize(txt||'(non renseigné)',W-M*2-4);l.forEach(line=>{chk(6);doc.text(line,M+4,y);y+=5;});y+=2;};
+  const tr=(cols,ws,hdr=false)=>{chk(7);let x=M;doc.setFont('helvetica',hdr?'bold':'normal');doc.setFontSize(8.5);doc.setTextColor(hdr?255:40,hdr?255:40,hdr?255:40);hdr?doc.setFillColor(27,43,75):doc.setFillColor(248,250,250);doc.rect(M,y,W-M*2,7,hdr?'F':'S');cols.forEach((c,i)=>{doc.text(doc.splitTextToSize(c||'',ws[i]-2)[0],x+2,y+5);x+=ws[i];});y+=7;};
+  const jr=(rows,qn,lbl)=>{qt(qn,lbl);const cw=[20,22,80,20,20];tr(['Date','N° Cpte','Libellé','Débit','Crédit'],cw,true);(rows||[]).forEach(r=>tr([r.date,r.compte,r.libelle,r.debit,r.credit],cw));y+=4;};
+  sec('Plan Comptable');qt(1,'Soldes et numéros de compte');
+  const cw1=[80,28,28,24];tr(['Compte','Solde','N° compte',''],cw1,true);(a.q1||[]).forEach(r=>tr([r.compte,r.solde,r.numero,''],cw1));y+=4;
+  sec('Saisie Comptable');qt(2,'Journal de banque');const cw2=[120,40];tr(['Opération','N° compte'],cw2,true);(a.q2||[]).forEach(r=>tr([r.op,r.val],cw2));y+=4;
+  jr(a.q3,3,'Achat marchandises Dupont');jr(a.q4,4,'Achat photocopieur');jr(a.q5,5,'Vente prestation 2 400€ TTC');jr(a.q6,6,'Achat voiture 2 places 24 000€ HT');jr(a.q7,7,'Paiement assurance 1 000€');
+  sec('Social',[196,147,63]);qt(8,'Cotisations facultatives TNS');at(`URSSAF : ${a.q8?.urssaf||'—'}   |   MSA : ${a.q8?.msa||'—'}`);jr(a.q9,9,'Écriture de paie');
+  sec('TVA',[91,107,138]);qt(10,'Crédit TVA 549€ Auto Services');at(a.q10);jr(a.q11,11,"Vente véhicule d'occasion");qt(12,'Acompte 5 000€ reçu décembre');at(a.q12);qt(13,'TVA débits vs encaissements');at(a.q13);
+  sec('Fiscalité',[123,78,160]);qt(14,'Seuil investissement en charge');at(a.q14);qt(15,'Acomptes IS');at(a.q15);
+  qt(16,'Déductibilité charges IR');const cw16=[70,18,18,54];tr(['Charge','OUI','NON','Observations'],cw16,true);(a.q16||[]).forEach(r=>tr([r.charge,r.val==='OUI'?'v':'',r.val==='NON'?'v':'',r.obs],cw16));y+=4;
+  qt(17,'Calcul IS Auto Services');at(a.q17);qt(18,'Taux PFU');at(a.q18);
+  qt(19,'BIC/BNC/RF/BA');const cw19=[70,22,22,22,24];tr(['Profession','BIC','BNC','RF','BA'],cw19,true);(a.q19||[]).forEach(r=>tr([r.prof,r.cat==='BIC'?'v':'',r.cat==='BNC'?'v':'',r.cat==='RF'?'v':'',r.cat==='BA'?'v':''],cw19));y+=4;
+  sec('Révision & Gestion',[61,90,128]);jr(a.q20,20,'Provision dépréciation + reprise');qt(21,'Plus-value cession machine');at(a.q21);qt(22,'Calculs lecteur DVD');at(`a.${a.q22?.marge||'—'} b.${a.q22?.taux||'—'} c.${a.q22?.pvttc||'—'} d.${a.q22?.coeff||'—'}`);qt(23,'Marge brute rayon Surgelés');at(a.q23);qt(24,"Réponse courrier fournisseur");at(a.q24);
+  const pc=doc.getNumberOfPages();for(let p=1;p<=pc;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(150,150,150);doc.text(`Page ${p}/${pc} — SODECAL © ${new Date().getFullYear()} — recrutement@sodecal.fr`,W/2,292,{align:'center'});doc.setDrawColor(200,200,200);doc.line(M,288,W-M,288);}
+  return doc;
+}
+</script>
+</body>
+</html>

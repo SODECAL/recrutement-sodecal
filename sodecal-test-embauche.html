@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test d'Embauche — SODECAL</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #1B2B4B;
+    --navy-light: #2A3F6B;
+    --green: #2E7D5E;
+    --green-light: #3DA876;
+    --green-pale: #E8F4EF;
+    --gold: #C4933F;
+    --gold-pale: #FBF4E8;
+    --cream: #F7F5F0;
+    --white: #FFFFFF;
+    --gray: #8A8F99;
+    --gray-light: #E8E9EC;
+    --text: #1A1E2A;
+    --text-muted: #6B7280;
+    --border: rgba(27,43,75,0.12);
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--navy);
+    padding: 0 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(27,43,75,0.25);
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-mark {
+    width: 38px;
+    height: 38px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { width: 22px; height: 22px; fill: white; }
+
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: white;
+    letter-spacing: 0.02em;
+  }
+
+  .logo-tagline {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  /* ─── TIMER ─── */
+  #timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 8px 18px;
+  }
+
+  #timer-icon { font-size: 18px; opacity: 0.7; }
+
+  #timer-display {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: white;
+    letter-spacing: 0.05em;
+    min-width: 68px;
+    text-align: center;
+  }
+
+  #timer-display.warning { color: #F59E0B; }
+  #timer-display.danger { color: #EF4444; animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar-wrap {
+    background: var(--navy);
+    padding: 0 3rem 0;
+    height: 4px;
+  }
+
+  #progress-fill {
+    height: 4px;
+    background: var(--green-light);
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ─── INTRO SCREEN ─── */
+  #screen-intro {
+    min-height: calc(100vh - 76px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+  }
+
+  .intro-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 3.5rem;
+    max-width: 680px;
+    width: 100%;
+    box-shadow: 0 8px 48px rgba(27,43,75,0.12);
+    text-align: center;
+  }
+
+  .intro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green-pale);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+
+  .intro-card h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px;
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .intro-card p {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .intro-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 2rem 0;
+  }
+
+  .intro-stat {
+    background: var(--cream);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .intro-stat-num {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .intro-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 1.5rem 0;
+    text-align: left;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    height: 46px;
+    border: 1.5px solid var(--gray-light);
+    border-radius: 10px;
+    padding: 0 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus { border-color: var(--green); }
+
+  .btn-primary {
+    background: var(--navy);
+    color: white;
+    border: none;
+    height: 52px;
+    padding: 0 2.5rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-primary.green { background: var(--green); }
+  .btn-primary.green:hover { background: var(--green-light); }
+
+  /* ─── QUIZ SCREEN ─── */
+  #screen-quiz { display: none; padding: 2.5rem 3rem; max-width: 860px; margin: 0 auto; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+    margin-top: 2rem;
+  }
+
+  .section-pill {
+    background: var(--navy);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+  }
+
+  .section-pill.green { background: var(--green); }
+  .section-pill.gold { background: var(--gold); }
+  .section-pill.slate { background: #5B6B8A; }
+
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  .q-card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .q-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--navy);
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+
+  /* Radio/checkbox groups */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: 1.5px solid transparent;
+  }
+
+  .option-row:hover { background: var(--green-pale); border-color: var(--green); }
+  .option-row.selected { background: var(--green-pale); border-color: var(--green); }
+
+  .option-row input[type="radio"],
+  .option-row input[type="checkbox"] {
+    accent-color: var(--green);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .option-label { font-size: 14px; color: var(--text); }
+
+  /* Tables */
+  .journal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 0.5rem;
+  }
+
+  .journal-table th {
+    background: var(--navy);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .journal-table th.center { text-align: center; }
+
+  .journal-table td {
+    padding: 0;
+    border: 1px solid var(--gray-light);
+  }
+
+  .journal-table tr:nth-child(even) td { background: var(--cream); }
+
+  .journal-table input[type="text"] {
+    width: 100%;
+    height: 38px;
+    border: none;
+    background: transparent;
+    padding: 0 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+
+  .journal-table input[type="text"]:focus { background: #EFF8F4; }
+
+  /* Text areas */
+  .q-textarea {
+    width: 100%;
+    min-height: 120px;
+    border: 1.5px solid var(--gray-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+
+  .q-textarea:focus { border-color: var(--green); }
+
+  /* Inline inputs */
+  .inline-input {
+    display: inline-block;
+    width: 120px;
+    border: none;
+    border-bottom: 2px solid var(--green);
+    padding: 2px 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+  }
+
+  /* Radio inline */
+  .radio-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .radio-inline input { accent-color: var(--green); }
+
+  /* Two-col radio */
+  .double-radio { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .radio-group { display: flex; flex-direction: column; gap: 6px; }
+  .radio-group-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  /* Table débit/crédit */
+  .q-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 0.75rem;
+  }
+
+  .q-table th {
+    background: var(--cream);
+    color: var(--navy);
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid var(--gray-light);
+    font-size: 12px;
+  }
+
+  .q-table td {
+    padding: 0;
+    border: 1px solid var(--gray-light);
+    vertical-align: middle;
+  }
+
+  .q-table td label {
+    display: block;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .q-table td select {
+    width: 100%;
+    height: 40px;
+    border: none;
+    background: transparent;
+    padding: 0 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .q-table td input[type="text"] {
+    width: 100%;
+    height: 40px;
+    border: none;
+    background: transparent;
+    padding: 0 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .q-table td input[type="text"]:focus,
+  .q-table td select:focus { background: #EFF8F4; }
+
+  .q-table tr:nth-child(even) td { background: var(--cream); }
+
+  /* Submit zone */
+  .submit-zone {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 2px dashed var(--border);
+    padding: 2.5rem;
+    text-align: center;
+    margin: 2.5rem 0 3rem;
+  }
+
+  .submit-zone h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+
+  .submit-zone p { color: var(--text-muted); font-size: 14px; margin-bottom: 1.5rem; }
+
+  /* ─── END SCREEN ─── */
+  #screen-end { display: none; min-height: calc(100vh - 76px); align-items: center; justify-content: center; padding: 3rem; }
+
+  .end-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 3.5rem;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 8px 48px rgba(27,43,75,0.12);
+    text-align: center;
+  }
+
+  .end-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--green-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 36px;
+  }
+
+  .end-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--navy);
+    margin-bottom: 0.75rem;
+  }
+
+  .end-card p { color: var(--text-muted); font-size: 15px; line-height: 1.7; }
+
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── DEBIT/CREDIT LABEL ─── */
+  .dc-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .dc-debit { color: #2563EB; }
+  .dc-credit { color: #DC2626; }
+
+  /* ─── FACTURE BLOCK ─── */
+  .facture-block {
+    background: var(--gold-pale);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 1rem;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .facture-block strong { color: var(--navy); }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header { padding: 0 1.25rem; }
+    #screen-quiz { padding: 1.25rem; }
+    .intro-card { padding: 2rem; }
+    .intro-stats { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .double-radio { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 3h18v2H3V3zm0 4h12v2H3V7zm0 4h18v2H3v-2zm0 4h12v2H3v-2zm0 4h18v2H3v-2z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">sodecal</div>
+      <div class="logo-tagline">conseil · expertise · audit</div>
+    </div>
+  </div>
+  <div id="timer-wrap" style="display:none;">
+    <span id="timer-icon">⏱</span>
+    <span id="timer-display">60:00</span>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div id="progress-fill"></div></div>
+
+<!-- INTRO SCREEN -->
+<div id="screen-intro">
+  <div class="intro-card">
+    <div class="intro-badge">
+      <span>📋</span> Test d'évaluation
+    </div>
+    <h1>Test Collaborateur<br>SODECAL</h1>
+    <p>Ce test évalue vos connaissances en comptabilité, social, fiscalité et gestion. Répondez à toutes les questions en 60 minutes.</p>
+    <div class="intro-stats">
+      <div class="intro-stat">
+        <div class="intro-stat-num">24</div>
+        <div class="intro-stat-label">Questions</div>
+      </div>
+      <div class="intro-stat">
+        <div class="intro-stat-num">60</div>
+        <div class="intro-stat-label">Minutes</div>
+      </div>
+      <div class="intro-stat">
+        <div class="intro-stat-num">5</div>
+        <div class="intro-stat-label">Thèmes</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nom</label>
+        <input type="text" id="input-nom" placeholder="Votre nom" autocomplete="family-name">
+      </div>
+      <div class="form-group">
+        <label>Prénom</label>
+        <input type="text" id="input-prenom" placeholder="Votre prénom" autocomplete="given-name">
+      </div>
+    </div>
+    <button class="btn-primary green" onclick="startTest()">
+      Commencer le test &rarr;
+    </button>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="screen-quiz">
+
+  <!-- ════ PLAN COMPTABLE ════ -->
+  <div class="section-header">
+    <div class="section-pill">Plan Comptable</div>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card">
+    <div class="q-num">Question 1</div>
+    <div class="q-text">Les comptes suivants présentent-ils un solde débiteur ou créditeur ? Indiquez également le numéro de compte correspondant au plan comptable général.</div>
+    <table class="q-table" style="margin-top:1rem;">
+      <thead>
+        <tr>
+          <th style="width:42%">Compte</th>
+          <th style="width:20%; text-align:center">Débiteur</th>
+          <th style="width:20%; text-align:center">Créditeur</th>
+          <th style="width:18%">N° compte</th>
+        </tr>
+      </thead>
+      <tbody id="q1-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- ════ SAISIE COMPTABLE ════ -->
+  <div class="section-header">
+    <div class="section-pill green">Saisie Comptable</div>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card">
+    <div class="q-num">Question 2</div>
+    <div class="q-text">Indiquez les comptes au journal de banque des règlements suivants (numéros du plan comptable, comptabilité d'engagement) :</div>
+    <table class="q-table" style="margin-top:0.75rem;">
+      <thead>
+        <tr>
+          <th style="width:70%">Opération</th>
+          <th>N° de compte</th>
+        </tr>
+      </thead>
+      <tbody id="q2-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card">
+    <div class="q-num">Question 3</div>
+    <div class="q-text">L'entreprise Dupont achète des marchandises en vue de les transformer.</div>
+    <div class="facture-block">
+      <strong>Marchandises :</strong> 1 150 € &nbsp;|&nbsp; <strong>Remise :</strong> −150 € &nbsp;|&nbsp; <strong>TVA :</strong> 200 € &nbsp;|&nbsp; <strong>Net à payer :</strong> 1 200 €
+    </div>
+    <div class="q-sub">Passer l'écriture comptable correspondante :</div>
+    <div id="q3-journal"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card">
+    <div class="q-num">Question 4</div>
+    <div class="q-text">Achat d'un photocopieur.</div>
+    <div class="facture-block">
+      <strong>Prix d'achat HT :</strong> 35 000 € &nbsp;|&nbsp; <strong>Frais de port :</strong> 4 800 € &nbsp;|&nbsp; <strong>TVA :</strong> 7 960 € &nbsp;|&nbsp; <strong>Net à payer :</strong> 47 760 €
+    </div>
+    <div class="q-sub">Passer l'écriture comptable correspondante :</div>
+    <div id="q4-journal"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card">
+    <div class="q-num">Question 5</div>
+    <div class="q-text">Vente d'une prestation de service pour un artisan pour 2 400 € TTC.</div>
+    <div class="q-sub">Passer l'écriture comptable correspondante :</div>
+    <div id="q5-journal"></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card">
+    <div class="q-num">Question 6</div>
+    <div class="q-text">Achat d'une voiture 2 places pour un cabinet d'expertise comptable pour 24 000 € HT.</div>
+    <div class="q-sub">Passer l'écriture comptable correspondante :</div>
+    <div id="q6-journal"></div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-card">
+    <div class="q-num">Question 7</div>
+    <div class="q-text">Paiement de l'assurance multirisque de la société pour 1 000 €.</div>
+    <div class="q-sub">Passer l'écriture comptable correspondante :</div>
+    <div id="q7-journal"></div>
+  </div>
+
+  <!-- ════ SOCIAL ════ -->
+  <div class="section-header">
+    <div class="section-pill gold">Social</div>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-card">
+    <div class="q-num">Question 8</div>
+    <div class="q-text">Les cotisations facultatives sont-elles intégrées dans la base soumise à cotisations d'un travailleur non-salarié ?</div>
+    <div class="double-radio" style="margin-bottom:1rem;">
+      <div class="radio-group">
+        <div class="radio-group-label">Affilié à l'URSSAF</div>
+        <label class="option-row"><input type="radio" name="q8a" value="OUI"> <span class="option-label">OUI</span></label>
+        <label class="option-row"><input type="radio" name="q8a" value="NON"> <span class="option-label">NON</span></label>
+      </div>
+      <div class="radio-group">
+        <div class="radio-group-label">Affilié à la MSA</div>
+        <label class="option-row"><input type="radio" name="q8b" value="OUI"> <span class="option-label">OUI</span></label>
+        <label class="option-row"><input type="radio" name="q8b" value="NON"> <span class="option-label">NON</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card">
+    <div class="q-num">Question 9</div>
+    <div class="q-text">À partir des totaux du livre de paye du mois (Salaires bruts : 40 000 € | Retenues patronales : 8 630 € | Net à payer : 13 870 € | Acompte : −18 000 € | Indemnité transport : +500 €), comptabiliser l'écriture de paie :</div>
+    <div id="q9-journal"></div>
+  </div>
+
+  <!-- ════ TVA ════ -->
+  <div class="section-header">
+    <div class="section-pill slate">TVA</div>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-card">
+    <div class="q-num">Question 10</div>
+    <div class="q-text">Lors de l'établissement de la déclaration de TVA du mois de novembre, la société Auto Services a un crédit de TVA de 549 €. Sa dirigeante souhaite en avoir le remboursement. Que lui répondez-vous ?</div>
+    <textarea class="q-textarea" id="q10" placeholder="Votre réponse…"></textarea>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-card">
+    <div class="q-num">Question 11</div>
+    <div class="q-text">Un vendeur de véhicules d'occasion achète un véhicule 1 000 € et le revend 1 500 €. Comptabiliser l'écriture de vente :</div>
+    <div id="q11-journal"></div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="q-card">
+    <div class="q-num">Question 12</div>
+    <div class="q-text">Une entreprise a perçu un acompte de 5 000 € le 10 décembre pour une prestation à réaliser en janvier. Expliquez comment vous enregistrez cette opération et comment vous traitez la TVA associée.</div>
+    <textarea class="q-textarea" id="q12" placeholder="Votre réponse…"></textarea>
+  </div>
+
+  <!-- Q13 -->
+  <div class="q-card">
+    <div class="q-num">Question 13</div>
+    <div class="q-text">Quelle est la différence entre le régime de la TVA sur les débits et le régime de la TVA sur les encaissements ?</div>
+    <textarea class="q-textarea" id="q13" placeholder="Votre réponse…"></textarea>
+  </div>
+
+  <!-- ════ FISCALITÉ ════ -->
+  <div class="section-header">
+    <div class="section-pill" style="background:#7B4EA0;">Fiscalité</div>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="q-card">
+    <div class="q-num">Question 14</div>
+    <div class="q-text">Quel est le montant toléré par l'administration fiscale pour passer en charge d'exploitation un investissement ?</div>
+    <textarea class="q-textarea" id="q14" placeholder="Votre réponse…" style="min-height:80px;"></textarea>
+  </div>
+
+  <!-- Q15 -->
+  <div class="q-card">
+    <div class="q-num">Question 15</div>
+    <div class="q-text">À partir de quelle somme doit-on payer des acomptes d'IS sur l'exercice suivant et à quelles dates ?</div>
+    <textarea class="q-textarea" id="q15" placeholder="Votre réponse…"></textarea>
+  </div>
+
+  <!-- Q16 -->
+  <div class="q-card">
+    <div class="q-num">Question 16</div>
+    <div class="q-text">Indiquez si les charges suivantes sont déductibles du résultat fiscal d'une entreprise à l'impôt sur les revenus, avec vos commentaires :</div>
+    <table class="q-table" style="margin-top:0.75rem;">
+      <thead>
+        <tr>
+          <th style="width:40%">Charge</th>
+          <th style="width:12%; text-align:center">OUI</th>
+          <th style="width:12%; text-align:center">NON</th>
+          <th>Observations</th>
+        </tr>
+      </thead>
+      <tbody id="q16-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Q17 -->
+  <div class="q-card">
+    <div class="q-num">Question 17</div>
+    <div class="q-text">Calculer le montant d'IS à payer de la société Auto Services ayant réalisé un résultat fiscal de 75 900 €. Son chiffre d'affaires annuel s'élève à 1 200 000 €.</div>
+    <textarea class="q-textarea" id="q17" placeholder="Votre réponse et calcul détaillé…"></textarea>
+  </div>
+
+  <!-- Q18 -->
+  <div class="q-card">
+    <div class="q-num">Question 18</div>
+    <div class="q-text">Quel est le taux du prélèvement forfaitaire unique (PFU) mis en place en 2018 ?</div>
+    <textarea class="q-textarea" id="q18" placeholder="Votre réponse…" style="min-height:80px;"></textarea>
+  </div>
+
+  <!-- Q19 -->
+  <div class="q-card">
+    <div class="q-num">Question 19</div>
+    <div class="q-text">Pour les professions suivantes, indiquez leur catégorie de revenus (BIC / BNC / RF / BA) :</div>
+    <table class="q-table" style="margin-top:0.75rem;">
+      <thead>
+        <tr>
+          <th style="width:35%">Profession</th>
+          <th style="text-align:center">BIC</th>
+          <th style="text-align:center">BNC</th>
+          <th style="text-align:center">RF</th>
+          <th style="text-align:center">BA</th>
+        </tr>
+      </thead>
+      <tbody id="q19-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- ════ RÉVISION / DIVERS ════ -->
+  <div class="section-header">
+    <div class="section-pill" style="background:#3D5A80;">Révision & Gestion</div>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q20 -->
+  <div class="q-card">
+    <div class="q-num">Question 20</div>
+    <div class="q-text">Indiquez le schéma des écritures constatant une provision pour dépréciation des créances clients ET la reprise de la provision précédemment constatée :</div>
+    <div id="q20-journal"></div>
+  </div>
+
+  <!-- Q21 -->
+  <div class="q-card">
+    <div class="q-num">Question 21</div>
+    <div class="q-text">Une machine achetée le 1er juillet N pour 15 000 € HT est cédée le 2 décembre N+2 au prix de 16 000 € HT. Le total des amortissements pratiqués à la date de cession est de 4 218,75 €. Calculez le montant de la plus-value réalisée.</div>
+    <textarea class="q-textarea" id="q21" placeholder="Calcul et réponse…" style="min-height:80px;"></textarea>
+  </div>
+
+  <!-- Q22 -->
+  <div class="q-card">
+    <div class="q-num">Question 22</div>
+    <div class="q-text">Le prix d'achat HT d'un lecteur DVD est de 50 € et son prix de vente HT est de 140 €. Calculer :</div>
+    <div style="display:grid; gap:12px; margin-top:1rem;">
+      <div style="display:flex; align-items:center; gap:12px; font-size:14px; color:var(--navy);">
+        <span style="min-width:220px; font-weight:500;">a. La marge :</span>
+        <input type="text" class="inline-input" id="q22a" placeholder="…">
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; font-size:14px; color:var(--navy);">
+        <span style="min-width:220px; font-weight:500;">b. Le taux de marge :</span>
+        <input type="text" class="inline-input" id="q22b" placeholder="…">
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; font-size:14px; color:var(--navy);">
+        <span style="min-width:220px; font-weight:500;">c. Le prix de vente TTC :</span>
+        <input type="text" class="inline-input" id="q22c" placeholder="…">
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; font-size:14px; color:var(--navy);">
+        <span style="min-width:220px; font-weight:500;">d. Le coefficient multiplicateur :</span>
+        <input type="text" class="inline-input" id="q22d" placeholder="…">
+      </div>
+    </div>
+  </div>
+
+  <!-- Q23 -->
+  <div class="q-card">
+    <div class="q-num">Question 23</div>
+    <div class="q-text">À partir des données suivantes, calculer la marge brute pour le rayon Surgelés :</div>
+    <div class="facture-block" style="margin-top:0.75rem;">
+      Stock initial : 5 000 &nbsp;|&nbsp; Frais de personnel : 1 500 &nbsp;|&nbsp; Frais de port : 200 &nbsp;|&nbsp; Ventes TTC : 18 000<br>
+      Facture Intérim : 1 000 &nbsp;|&nbsp; Loyer : 2 000 &nbsp;|&nbsp; Stock Final : 6 000 &nbsp;|&nbsp; Achats HT : 11 000 &nbsp;|&nbsp; Honoraires comptables : 200
+    </div>
+    <textarea class="q-textarea" id="q23" placeholder="Calcul de la marge brute…" style="min-height:80px;"></textarea>
+  </div>
+
+  <!-- Q24 -->
+  <div class="q-card">
+    <div class="q-num">Question 24 — Divers</div>
+    <div class="q-text">Rédigez une réponse brève au courrier d'un fournisseur qui réclame le paiement d'une facture de 3 000 € TTC alors que vous avez renvoyé la marchandise comme non conforme à la commande et que ce fournisseur vous a bien envoyé l'avoir correspondant n° 2010 BX de 3 000 €.</div>
+    <textarea class="q-textarea" id="q24" placeholder="Votre réponse au fournisseur…"></textarea>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-zone" id="submit-zone">
+    <h3 id="submit-title">Terminé ?</h3>
+    <p id="submit-desc">Vérifiez vos réponses avant de soumettre. Le test sera envoyé à l'équipe SODECAL.</p>
+    <button class="btn-primary green" id="submit-btn" onclick="submitTest()">
+      Envoyer mes réponses &nbsp;✓
+    </button>
+  </div>
+</div>
+
+<!-- MODALE 5 MIN -->
+<div id="modal-5min" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(10,18,35,0.65);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:20px;padding:2.5rem 2.75rem;max-width:420px;width:90%;text-align:center;box-shadow:0 24px 80px rgba(10,18,35,0.3);animation:popIn .3s cubic-bezier(.175,.885,.32,1.275);">
+    <div style="font-size:52px;margin-bottom:1rem;">⏰</div>
+    <h2 style="font-family:'DM Serif Display',serif;font-size:26px;color:#1B2B4B;margin-bottom:.6rem;">Plus que 5 minutes !</h2>
+    <p style="color:#6B7280;font-size:14px;line-height:1.7;margin-bottom:1.75rem;">Il vous reste <strong style="color:#B45309;">5 minutes</strong> pour terminer votre test.<br>Pensez à vérifier vos réponses avant d'envoyer.</p>
+    <button onclick="closeModal5min()" style="background:#1B2B4B;color:white;border:none;height:48px;padding:0 2rem;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;width:100%;">Compris, je continue →</button>
+  </div>
+</div>
+
+<!-- MODALE TEMPS ÉCOULÉ -->
+<div id="modal-expired" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(10,18,35,0.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:20px;padding:2.5rem 2.75rem;max-width:440px;width:90%;text-align:center;box-shadow:0 24px 80px rgba(10,18,35,0.4);animation:popIn .3s cubic-bezier(.175,.885,.32,1.275);">
+    <div style="font-size:52px;margin-bottom:1rem;">🛑</div>
+    <h2 style="font-family:'DM Serif Display',serif;font-size:28px;color:#1B2B4B;margin-bottom:.6rem;">Temps écoulé</h2>
+    <p style="color:#6B7280;font-size:14px;line-height:1.7;margin-bottom:.5rem;">L'heure impartie est écoulée. La saisie est désormais verrouillée.</p>
+    <p style="color:#6B7280;font-size:14px;line-height:1.7;margin-bottom:1.75rem;">Cliquez sur le bouton ci-dessous pour envoyer vos réponses à l'équipe SODECAL.</p>
+    <button onclick="closeExpiredAndSubmit()" style="background:#2E7D5E;color:white;border:none;height:52px;padding:0 2rem;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;width:100%;">Envoyer mes réponses ✓</button>
+  </div>
+</div>
+
+<style>
+@keyframes popIn { from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);} }
+</style>
+
+<!-- END SCREEN -->
+<div id="screen-end" style="display:flex;">
+  <div class="end-card" id="end-card-inner" style="display:none;">
+    <div class="end-icon">✅</div>
+    <h2>Test envoyé !</h2>
+    <p id="end-msg">Vos réponses ont été transmises à l'équipe recrutement SODECAL. Bonne chance !</p>
+    <p style="margin-top:1rem; font-size:13px; color:var(--text-muted);">recrutement@sodecal.fr</p>
+  </div>
+  <div class="end-card" id="end-card-loading">
+    <div style="font-size:48px; margin-bottom:1.5rem;">📤</div>
+    <h2 style="font-family:'DM Serif Display',serif; font-size:26px; color:var(--navy); margin-bottom:0.75rem;">Envoi en cours…</h2>
+    <p style="color:var(--text-muted); font-size:14px;">Génération du PDF et envoi à recrutement@sodecal.fr</p>
+    <div style="margin-top:1.5rem;">
+      <div style="width:100%; height:4px; background:var(--gray-light); border-radius:4px; overflow:hidden;">
+        <div id="send-progress" style="height:4px; background:var(--green); border-radius:4px; width:0%; transition:width 0.4s;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const q1Data = [
+  {label:"Emprunts et dettes assimilés"},
+  {label:"État TVA déductible"},
+  {label:"Dotations aux amortissements"},
+  {label:"Dotations aux provisions"},
+  {label:"Clients avances et acomptes reçus sur commandes"},
+  {label:"Caisse"},
+  {label:"Salaires Bruts"},
+];
+
+const q2Data = [
+  "Paiement du fuel de la villa de l'exploitant pour 1 200 €",
+  "Paiement cotisations URSSAF des salariés pour 8 000 €",
+  "Acompte Impôt Sociétés 15 mars N pour 3 300 €",
+  "Agios de découvert 150 €",
+  "Paiement du salaire de Mr Dupont pour 2 000 €",
+];
+
+const q16Data = [
+  "Intérêts d'emprunt",
+  "Taxe sur les véhicules de tourisme",
+  "Majoration pour paiement tardif de TVA",
+  "Amortissement d'un véhicule de tourisme",
+  "Provision sur congés payés",
+  "Rémunération du chef d'entreprise",
+];
+
+const q19Data = [
+  "Infirmier","Éleveur","Commerçant","Location nue à usage d'habitation","Boulanger","Bureau de tabac","Coiffeur"
+];
+
+// ─── BUILD Q1 ───
+(function(){
+  const tb = document.getElementById('q1-tbody');
+  q1Data.forEach((row,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><label style="padding:10px 12px; display:block; font-size:13px;">${row.label}</label></td>
+      <td style="text-align:center;"><label style="display:flex;align-items:center;justify-content:center;height:40px;cursor:pointer;">
+        <input type="radio" name="q1_${i}" value="D" style="accent-color:var(--green);width:16px;height:16px;">
+      </label></td>
+      <td style="text-align:center;"><label style="display:flex;align-items:center;justify-content:center;height:40px;cursor:pointer;">
+        <input type="radio" name="q1_${i}" value="C" style="accent-color:var(--green);width:16px;height:16px;">
+      </label></td>
+      <td><input type="text" placeholder="N° …" data-q1num="${i}" style="width:100%;height:40px;border:none;background:transparent;padding:0 10px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;" onfocus="this.parentElement.style.background='#EFF8F4'" onblur="this.parentElement.style.background=''"></td>
+    `;
+    tb.appendChild(tr);
+  });
+})();
+
+// ─── BUILD Q2 ───
+(function(){
+  const tb = document.getElementById('q2-tbody');
+  q2Data.forEach((op,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><label style="padding:10px 12px; display:block; font-size:13px;">${op}</label></td>
+      <td><input type="text" id="q2_${i}" placeholder="N° …" style="width:100%;height:40px;border:none;background:transparent;padding:0 10px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;" onfocus="this.parentElement.style.background='#EFF8F4'" onblur="this.parentElement.style.background=''"></td>
+    `;
+    tb.appendChild(tr);
+  });
+})();
+
+// ─── JOURNAL TABLE BUILDER ───
+function buildJournal(containerId, rows=4) {
+  const wrap = document.getElementById(containerId);
+  let html = `<table class="journal-table"><thead><tr>
+    <th style="width:10%">Date</th>
+    <th style="width:14%">N° Compte</th>
+    <th>Libellé de l'écriture</th>
+    <th class="center" style="width:14%;color:#93C5FD;">DÉBIT</th>
+    <th class="center" style="width:14%;color:#FCA5A5;">CRÉDIT</th>
+  </tr></thead><tbody>`;
+  for(let r=0;r<rows;r++){
+    html += `<tr>
+      <td><input type="text" placeholder="jj/mm"></td>
+      <td><input type="text" placeholder="XXXXX"></td>
+      <td><input type="text" placeholder="Libellé…"></td>
+      <td><input type="text" placeholder="0,00" style="text-align:right;"></td>
+      <td><input type="text" placeholder="0,00" style="text-align:right;"></td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+buildJournal('q3-journal',4);
+buildJournal('q4-journal',4);
+buildJournal('q5-journal',3);
+buildJournal('q6-journal',3);
+buildJournal('q7-journal',3);
+buildJournal('q9-journal',6);
+buildJournal('q11-journal',4);
+buildJournal('q20-journal',8);
+
+// ─── BUILD Q16 ───
+(function(){
+  const tb = document.getElementById('q16-tbody');
+  q16Data.forEach((charge,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><label style="padding:10px 12px;display:block;font-size:13px;">${charge}</label></td>
+      <td style="text-align:center;"><label style="display:flex;align-items:center;justify-content:center;height:40px;cursor:pointer;"><input type="radio" name="q16_${i}" value="OUI" style="accent-color:var(--green);width:16px;height:16px;"></label></td>
+      <td style="text-align:center;"><label style="display:flex;align-items:center;justify-content:center;height:40px;cursor:pointer;"><input type="radio" name="q16_${i}" value="NON" style="accent-color:var(--green);width:16px;height:16px;"></label></td>
+      <td><input type="text" id="q16obs_${i}" placeholder="Commentaire…" style="width:100%;height:40px;border:none;background:transparent;padding:0 10px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;" onfocus="this.parentElement.style.background='#EFF8F4'" onblur="this.parentElement.style.background=''"></td>
+    `;
+    tb.appendChild(tr);
+  });
+})();
+
+// ─── BUILD Q19 ───
+(function(){
+  const tb = document.getElementById('q19-tbody');
+  const cats = ['BIC','BNC','RF','BA'];
+  q19Data.forEach((prof,i) => {
+    const tr = document.createElement('tr');
+    let cells = `<td><label style="padding:10px 12px;display:block;font-size:13px;">${prof}</label></td>`;
+    cats.forEach(cat => {
+      cells += `<td style="text-align:center;"><label style="display:flex;align-items:center;justify-content:center;height:40px;cursor:pointer;"><input type="radio" name="q19_${i}" value="${cat}" style="accent-color:var(--green);width:16px;height:16px;"></label></td>`;
+    });
+    tr.innerHTML = cells;
+    tb.appendChild(tr);
+  });
+})();
+
+// ─── TIMER ───
+let timerInterval, secondsLeft = 3600;
+
+function startTest() {
+  const nom = document.getElementById('input-nom').value.trim();
+  const prenom = document.getElementById('input-prenom').value.trim();
+  if(!nom || !prenom) {
+    alert('Veuillez saisir votre nom et prénom pour commencer.');
+    return;
+  }
+  document.getElementById('screen-intro').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'block';
+  document.getElementById('timer-wrap').style.display = 'flex';
+  window.scrollTo(0,0);
+  timerInterval = setInterval(tick, 1000);
+  updateProgress();
+}
+
+let notif5minShown = false;
+
+function tick() {
+  secondsLeft--;
+  const m = Math.floor(secondsLeft/60);
+  const s = secondsLeft % 60;
+  const disp = document.getElementById('timer-display');
+  disp.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+
+  if(secondsLeft <= 0) {
+    clearInterval(timerInterval);
+    disp.textContent = '00:00';
+    disp.className = 'danger';
+    lockAllFields();
+    showExpiredModal();
+  } else if(secondsLeft === 300 && !notif5minShown) {
+    notif5minShown = true;
+    showModal5min();
+    disp.className = 'danger';
+  } else if(secondsLeft <= 300) {
+    disp.className = 'danger';
+  } else if(secondsLeft <= 600) {
+    disp.className = 'warning';
+  }
+}
+
+function lockAllFields() {
+  document.querySelectorAll('#screen-quiz input, #screen-quiz textarea, #screen-quiz select').forEach(el => {
+    el.disabled = true;
+    el.style.opacity = '0.6';
+    el.style.cursor = 'not-allowed';
+  });
+  const btn = document.getElementById('submit-btn');
+  btn.style.display = 'none';
+  document.getElementById('submit-title').textContent = 'Temps écoulé';
+  document.getElementById('submit-desc').textContent = "La saisie est verrouillée. Utilisez le bouton dans la fenêtre pour envoyer vos réponses.";
+  document.getElementById('submit-zone').style.borderColor = '#EF4444';
+  document.getElementById('submit-zone').style.background = '#FEF2F2';
+}
+
+function showModal5min() {
+  document.getElementById('modal-5min').style.display = 'flex';
+}
+
+function closeModal5min() {
+  document.getElementById('modal-5min').style.display = 'none';
+}
+
+function showExpiredModal() {
+  document.getElementById('modal-expired').style.display = 'flex';
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function closeExpiredAndSubmit() {
+  document.getElementById('modal-expired').style.display = 'none';
+  submitTest();
+}
+
+function updateProgress() {
+  const inputs = document.querySelectorAll('#screen-quiz input[type="text"], #screen-quiz textarea');
+  const filled = Array.from(inputs).filter(el => el.value.trim() !== '').length;
+  const pct = Math.min(100, Math.round(filled / inputs.length * 100));
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+document.addEventListener('input', updateProgress);
+document.addEventListener('change', updateProgress);
+
+// ─── COLLECT ANSWERS ───
+function collectAnswers() {
+  const answers = {};
+
+  // Q1
+  const q1rows = [];
+  q1Data.forEach((row,i) => {
+    const sel = document.querySelector(`input[name="q1_${i}"]:checked`);
+    const num = document.querySelector(`input[data-q1num="${i}"]`);
+    q1rows.push({ compte: row.label, solde: sel ? sel.value : '', numero: num ? num.value : '' });
+  });
+  answers.q1 = q1rows;
+
+  // Q2
+  const q2rows = [];
+  q2Data.forEach((op,i) => {
+    const inp = document.getElementById(`q2_${i}`);
+    q2rows.push({ op, val: inp ? inp.value : '' });
+  });
+  answers.q2 = q2rows;
+
+  // Journals (Q3-7, Q9, Q11, Q20)
+  ['q3','q4','q5','q6','q7','q9','q11','q20'].forEach(qid => {
+    const rows = [];
+    document.querySelectorAll(`#${qid}-journal tbody tr`).forEach(tr => {
+      const cells = tr.querySelectorAll('input[type="text"]');
+      if(cells.length >= 5) {
+        rows.push({ date: cells[0].value, compte: cells[1].value, libelle: cells[2].value, debit: cells[3].value, credit: cells[4].value });
+      }
+    });
+    answers[qid] = rows;
+  });
+
+  // Q8
+  const q8a = document.querySelector('input[name="q8a"]:checked');
+  const q8b = document.querySelector('input[name="q8b"]:checked');
+  answers.q8 = { urssaf: q8a ? q8a.value : '', msa: q8b ? q8b.value : '' };
+
+  // Textareas
+  ['q10','q12','q13','q14','q15','q17','q18','q21','q23','q24'].forEach(id => {
+    const el = document.getElementById(id);
+    answers[id] = el ? el.value : '';
+  });
+
+  // Q16
+  const q16rows = [];
+  q16Data.forEach((charge,i) => {
+    const sel = document.querySelector(`input[name="q16_${i}"]:checked`);
+    const obs = document.getElementById(`q16obs_${i}`);
+    q16rows.push({ charge, val: sel ? sel.value : '', obs: obs ? obs.value : '' });
+  });
+  answers.q16 = q16rows;
+
+  // Q19
+  const q19rows = [];
+  q19Data.forEach((prof,i) => {
+    const sel = document.querySelector(`input[name="q19_${i}"]:checked`);
+    q19rows.push({ prof, cat: sel ? sel.value : '' });
+  });
+  answers.q19 = q19rows;
+
+  // Q22
+  answers.q22 = {
+    marge: document.getElementById('q22a').value,
+    taux: document.getElementById('q22b').value,
+    pvttc: document.getElementById('q22c').value,
+    coeff: document.getElementById('q22d').value,
+  };
+
+  return answers;
+}
+
+// ─── GENERATE PDF ───
+function generatePDF(nom, prenom, answers) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+  const W = 210, margin = 18;
+  let y = 0;
+
+  // HEADER
+  doc.setFillColor(27, 43, 75);
+  doc.rect(0, 0, W, 36, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(255,255,255);
+  doc.text('SODECAL — Test Collaborateur', margin, 16);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(180,200,220);
+  doc.text('conseil · expertise comptable · audit', margin, 24);
+  doc.setTextColor(255,255,255);
+  doc.text(`Candidat : ${prenom} ${nom}`, margin, 32);
+  doc.text(`Date : ${new Date().toLocaleDateString('fr-FR')}`, W - margin, 32, { align:'right' });
+
+  y = 46;
+
+  function checkPage(needed=10) {
+    if(y + needed > 280) {
+      doc.addPage();
+      y = 18;
+    }
+  }
+
+  function sectionTitle(title, color=[46,125,94]) {
+    checkPage(14);
+    doc.setFillColor(...color);
+    doc.rect(margin, y, W - margin*2, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(255,255,255);
+    doc.text(title.toUpperCase(), margin+3, y+5);
+    y += 10;
+  }
+
+  function qTitle(n, txt) {
+    checkPage(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(27,43,75);
+    const full = `Q${n}. ${txt}`;
+    const lines = doc.splitTextToSize(full, W-margin*2);
+    doc.text(lines, margin, y);
+    y += lines.length * 5 + 2;
+  }
+
+  function answerText(txt, label='') {
+    if(label) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(60,80,100);
+      checkPage(6);
+      doc.text(label, margin+2, y);
+      y += 5;
+    }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(40,40,40);
+    const lines = doc.splitTextToSize(txt || '(non renseigné)', W - margin*2 - 4);
+    lines.forEach(line => {
+      checkPage(6);
+      doc.text(line, margin+4, y);
+      y += 5;
+    });
+    y += 2;
+  }
+
+  function tableRow(cols, widths, header=false) {
+    checkPage(7);
+    let x = margin;
+    doc.setFont('helvetica', header?'bold':'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(header ? 255 : 40, header ? 255 : 40, header ? 255 : 40);
+    if(header) doc.setFillColor(27,43,75);
+    else doc.setFillColor(248,250,250);
+    const rowH = 7;
+    doc.rect(margin, y, W-margin*2, rowH, header ? 'F' : 'S');
+    cols.forEach((c,i) => {
+      const txt = c || '';
+      const maxW = widths[i] - 2;
+      const clipped = doc.splitTextToSize(txt, maxW)[0];
+      doc.text(clipped, x+2, y+5);
+      x += widths[i];
+    });
+    y += rowH;
+  }
+
+  // ─── PLAN COMPTABLE ───
+  sectionTitle('Plan Comptable');
+  qTitle(1,'Solde débiteur ou créditeur + numéro de compte');
+  const cw1 = [80, 28, 28, 24];
+  tableRow(['Compte','Solde','N° compte',''], cw1, true);
+  answers.q1.forEach(r => {
+    tableRow([r.compte, r.solde, r.numero, ''], cw1);
+  });
+  y += 4;
+
+  // ─── SAISIE COMPTABLE ───
+  sectionTitle('Saisie Comptable');
+
+  qTitle(2,'Comptes au journal de banque');
+  const cw2 = [120, 40];
+  tableRow(['Opération','N° compte'], cw2, true);
+  answers.q2.forEach(r => tableRow([r.op, r.val], cw2));
+  y += 4;
+
+  function journalSection(qid, label) {
+    qTitle(qid.replace('q',''), label);
+    const cw = [20, 22, 80, 20, 20];
+    tableRow(['Date','N° Cpte','Libellé','Débit','Crédit'], cw, true);
+    answers[qid].forEach(r => tableRow([r.date, r.compte, r.libelle, r.debit, r.credit], cw));
+    y += 4;
+  }
+
+  journalSection('q3','Écriture achat marchandises (facture Dupont)');
+  journalSection('q4','Écriture achat photocopieur');
+  journalSection('q5','Écriture vente prestation de service 2 400 € TTC');
+  journalSection('q6','Écriture achat voiture 2 places 24 000 € HT');
+  journalSection('q7','Écriture paiement assurance multirisque 1 000 €');
+
+  // ─── SOCIAL ───
+  sectionTitle('Social', [196,147,63]);
+  qTitle(8,'Cotisations facultatives TNS');
+  answerText(`URSSAF : ${answers.q8.urssaf || '—'}   |   MSA : ${answers.q8.msa || '—'}`);
+  journalSection('q9','Écriture comptable de paie (livre de paye)');
+
+  // ─── TVA ───
+  sectionTitle('TVA', [91,107,138]);
+  qTitle(10,'Remboursement crédit TVA 549 € — société Auto Services');
+  answerText(answers.q10);
+  journalSection('q11','Écriture vente véhicule d\'occasion (1 000 € → 1 500 €)');
+  qTitle(12,'Acompte 5 000 € reçu en décembre, prestation janvier');
+  answerText(answers.q12);
+  qTitle(13,'Différence TVA sur débits vs TVA sur encaissements');
+  answerText(answers.q13);
+
+  // ─── FISCALITÉ ───
+  sectionTitle('Fiscalité', [123,78,160]);
+  qTitle(14,'Montant toléré pour passer un investissement en charge');
+  answerText(answers.q14);
+  qTitle(15,'Acomptes IS : seuil et dates');
+  answerText(answers.q15);
+
+  qTitle(16,'Déductibilité des charges (IR)');
+  const cw16 = [70, 18, 18, 54];
+  tableRow(['Charge','OUI','NON','Observations'], cw16, true);
+  answers.q16.forEach(r => tableRow([r.charge, r.val==='OUI'?'✓':'', r.val==='NON'?'✓':'', r.obs], cw16));
+  y += 4;
+
+  qTitle(17,'Calcul IS — Auto Services (75 900 € / CA 1 200 000 €)');
+  answerText(answers.q17);
+  qTitle(18,'Taux du Prélèvement Forfaitaire Unique (PFU)');
+  answerText(answers.q18);
+
+  qTitle(19,'Catégories de revenus BIC/BNC/RF/BA');
+  const cw19 = [70, 22, 22, 22, 24];
+  tableRow(['Profession','BIC','BNC','RF','BA'], cw19, true);
+  answers.q19.forEach(r => {
+    tableRow([r.prof, r.cat==='BIC'?'✓':'', r.cat==='BNC'?'✓':'', r.cat==='RF'?'✓':'', r.cat==='BA'?'✓':''], cw19);
+  });
+  y += 4;
+
+  // ─── RÉVISION & GESTION ───
+  sectionTitle('Révision & Gestion', [61,90,128]);
+  journalSection('q20','Provision dépréciation créances + reprise provision');
+  qTitle(21,'Plus-value cession machine (achat 15 000 €, cession 16 000 €, amort. 4 218,75 €)');
+  answerText(answers.q21);
+  qTitle(22,'Calculs lecteur DVD (PA HT 50 €, PV HT 140 €)');
+  answerText(`a. Marge : ${answers.q22.marge}   b. Taux de marge : ${answers.q22.taux}   c. PV TTC : ${answers.q22.pvttc}   d. Coeff. multiplicateur : ${answers.q22.coeff}`);
+  qTitle(23,'Marge brute rayon Surgelés');
+  answerText(answers.q23);
+  qTitle(24,'Réponse courrier fournisseur — avoir n° 2010 BX');
+  answerText(answers.q24);
+
+  // FOOTER on each page
+  const pageCount = doc.getNumberOfPages();
+  for(let p=1; p<=pageCount; p++) {
+    doc.setPage(p);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    doc.setTextColor(150,150,150);
+    doc.text(`Page ${p}/${pageCount} — SODECAL © ${new Date().getFullYear()} — recrutement@sodecal.fr`, W/2, 292, {align:'center'});
+    doc.setDrawColor(200,200,200);
+    doc.line(margin, 288, W-margin, 288);
+  }
+
+  return doc;
+}
+
+// ─── CONFIG GOOGLE SHEETS ───
+// Remplacez cette URL par celle de votre Google Apps Script (voir guide)
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwjGDVSpCCjr0vZq6OB3pTchLHeGf3CFvO7UzMlcz8A7Mmi3WT9D3dTx8ZmzJ9vmetg/exec';
+
+// ─── SUBMIT ───
+async function submitTest() {
+  clearInterval(timerInterval);
+
+  const nom    = document.getElementById('input-nom').value.trim()    || 'Anonyme';
+  const prenom = document.getElementById('input-prenom').value.trim() || '';
+  const answers = collectAnswers();
+
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-end').style.display  = 'flex';
+  document.getElementById('end-card-loading').style.display = 'block';
+  document.getElementById('end-card-inner').style.display   = 'none';
+
+  let prog = 0;
+  const progEl = document.getElementById('send-progress');
+  const progressInterval = setInterval(() => {
+    prog = Math.min(prog + Math.random()*18, 90);
+    progEl.style.width = prog + '%';
+  }, 250);
+
+  await new Promise(r => setTimeout(r, 600));
+
+  const dateStr  = new Date().toLocaleString('fr-FR');
+  const isoDate  = new Date().toISOString();
+
+  // ── Préparer le payload ──
+  const payload = {
+    nom, prenom, date: dateStr, isoDate,
+    answers: JSON.stringify(answers)
+  };
+
+  let sent = false;
+  try {
+    if (SHEETS_URL !== 'VOTRE_URL_GOOGLE_SCRIPT') {
+      const resp = await fetch(SHEETS_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const json = await resp.json();
+      sent = json.result === 'success';
+    }
+  } catch(e) {
+    console.warn('Envoi Google Sheets échoué:', e);
+  }
+
+  clearInterval(progressInterval);
+  progEl.style.width = '100%';
+  await new Promise(r => setTimeout(r, 400));
+
+  document.getElementById('end-card-loading').style.display = 'none';
+  document.getElementById('end-card-inner').style.display   = 'block';
+
+  if (sent) {
+    document.getElementById('end-msg').textContent =
+      `Vos réponses ont bien été transmises à l'équipe SODECAL. Bonne chance, ${prenom} !`;
+  } else {
+    // Fallback : télécharger le PDF localement
+    document.getElementById('end-card-inner').querySelector('.end-icon').textContent = '📥';
+    document.getElementById('end-card-inner').querySelector('h2').textContent = 'Test terminé !';
+    document.getElementById('end-msg').textContent =
+      `Merci ${prenom} ! Vos réponses ont été enregistrées.`;
+    const doc = generatePDF(nom, prenom, answers);
+    doc.save(`test_sodecal_${nom}_${prenom}_${new Date().toISOString().slice(0,10)}.pdf`);
+  }
+}
+</script>
+
+</body>
+</html>
